@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coworkings em Goiânia — análise e ranking | Tecno It</title>
+<style>
+:root{
+  color-scheme: light;
+  --page:#f9f9f7; --surface:#fcfcfb; --surface-2:#f2f1ed;
+  --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --ring:rgba(11,11,11,.10);
+  --s1:#2a78d6; --s2:#eb6834;
+  --good:#0ca30c; --warning:#fab219; --serious:#ec835a; --critical:#d03b3b;
+  --good-ink:#006300;
+  --shadow:0 1px 2px rgba(11,11,11,.05), 0 8px 24px rgba(11,11,11,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --page:#0d0d0d; --surface:#1a1a19; --surface-2:#232322;
+    --ink:#fff; --ink-2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --axis:#383835; --ring:rgba(255,255,255,.10);
+    --s1:#3987e5; --s2:#d95926;
+    --good-ink:#0ca30c;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --page:#0d0d0d; --surface:#1a1a19; --surface-2:#232322;
+  --ink:#fff; --ink-2:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --axis:#383835; --ring:rgba(255,255,255,.10);
+  --s1:#3987e5; --s2:#d95926;
+  --good-ink:#0ca30c;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--page); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  line-height:1.55; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 96px}
+header.top{
+  background:linear-gradient(160deg,#12325c 0%,#1f3864 55%,#2a78d6 160%);
+  color:#fff;padding:56px 0 44px;margin-bottom:36px;
+}
+header.top .wrap{padding-bottom:0}
+h1{font-size:clamp(28px,4.2vw,42px);line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+.sub{font-size:17px;opacity:.92;max-width:70ch;margin:0 0 22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);
+  padding:6px 12px;border-radius:999px;font-size:13.5px;
+}
+.meta{margin-top:20px;font-size:13px;opacity:.78}
+h2{font-size:clamp(21px,2.6vw,27px);margin:52px 0 6px;letter-spacing:-.01em}
+h2 .num{color:var(--muted);font-weight:600;margin-right:10px;font-variant-numeric:tabular-nums}
+h3{font-size:17px;margin:28px 0 8px}
+.lede{color:var(--ink-2);max-width:78ch;margin:0 0 22px;font-size:15.5px}
+p{margin:0 0 12px}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:14px;box-shadow:var(--shadow)}
+.pad{padding:22px 24px}
+
+/* pódio */
+.podium{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:8px}
+.pod{position:relative;overflow:hidden}
+.pod .rankbadge{
+  position:absolute;top:0;right:0;background:var(--surface-2);color:var(--ink-2);
+  font-size:12px;font-weight:700;padding:6px 12px;border-bottom-left-radius:12px;letter-spacing:.04em;
+}
+.pod.win{border-color:var(--good);border-width:2px}
+.pod.win .rankbadge{background:var(--good);color:#fff}
+.pod h4{margin:0 0 2px;font-size:19px}
+.pod .where{color:var(--muted);font-size:13px;margin-bottom:14px}
+.price{font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.price small{font-size:14px;font-weight:500;color:var(--ink-2)}
+.price.na{font-size:19px;color:var(--ink-2);font-weight:600}
+.pod ul{margin:14px 0 0;padding-left:18px;font-size:14px;color:var(--ink-2)}
+.pod li{margin-bottom:5px}
+
+/* stat tiles */
+.tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:20px 0 10px}
+.tile{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:18px 20px}
+.tile .v{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.tile .k{font-size:13px;color:var(--ink-2);margin-top:4px}
+
+/* chart */
+.chartwrap{padding:24px 24px 12px}
+.bars{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.barrow{display:grid;grid-template-columns:190px 1fr 52px;align-items:center;gap:14px}
+.barrow .lbl{font-size:14px;color:var(--ink);text-align:right;line-height:1.25}
+.barrow .lbl em{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+.track{position:relative;height:20px;background:var(--surface-2);border-radius:4px}
+.fill{height:100%;background:var(--s1);border-radius:0 4px 4px 0;transition:filter .12s;cursor:default}
+.fill:hover{filter:brightness(1.12)}
+.barrow .val{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.axis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);
+  margin:6px 0 0 204px;padding-right:52px;font-variant-numeric:tabular-nums}
+.tip{
+  position:fixed;pointer-events:none;z-index:99;background:var(--surface);color:var(--ink);
+  border:1px solid var(--ring);border-radius:8px;padding:9px 12px;font-size:13px;
+  box-shadow:var(--shadow);max-width:280px;opacity:0;transition:opacity .1s;
+}
+.tip b{display:block;margin-bottom:3px}
+.tip span{color:var(--ink-2);font-size:12.5px}
+
+/* tabelas */
+.tblwrap{overflow-x:auto;border:1px solid var(--ring);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:640px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--grid);vertical-align:top}
+th{background:var(--surface-2);font-size:12px;text-transform:uppercase;letter-spacing:.045em;color:var(--ink-2);font-weight:700;white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+details.tableview{margin-top:14px}
+details.tableview summary{cursor:pointer;font-size:13.5px;color:var(--ink-2);padding:6px 0}
+
+/* status */
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;
+  padding:3px 9px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.st i{font-style:normal;font-size:11px}
+.st.ok{color:var(--good-ink);background:rgba(12,163,12,.11);border-color:rgba(12,163,12,.3)}
+.st.warn{color:#8a5b00;background:rgba(250,178,25,.16);border-color:rgba(250,178,25,.45)}
+:root[data-theme="dark"] .st.warn{color:#fab219}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .st.warn{color:#fab219}}
+.st.bad{color:var(--critical);background:rgba(208,59,59,.11);border-color:rgba(208,59,59,.32)}
+.st.neutral{color:var(--ink-2);background:var(--surface-2);border-color:var(--ring)}
+
+/* fichas */
+.fichas{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));margin-top:18px}
+.ficha h4{margin:0 0 2px;font-size:17px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 10px}
+.ficha h4 > span.st{flex:0 0 auto}
+.ficha .where{color:var(--muted);font-size:12.5px;margin-bottom:12px}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13.5px;margin:0}
+.dl dt{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding-top:2px;white-space:nowrap}
+.dl dd{margin:0;color:var(--ink-2)}
+.dl dd strong{color:var(--ink)}
+.next{margin-top:14px;padding-top:12px;border-top:1px solid var(--grid);font-size:13.5px;color:var(--ink-2)}
+.next b{color:var(--ink)}
+
+/* listas */
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:16px 0 0}
+ol.steps li{counter-increment:s;position:relative;padding:12px 0 12px 44px;border-bottom:1px solid var(--grid);font-size:14.5px}
+ol.steps li:last-child{border-bottom:none}
+ol.steps li::before{
+  content:counter(s);position:absolute;left:0;top:11px;width:28px;height:28px;border-radius:50%;
+  background:var(--surface-2);color:var(--ink-2);font-size:13px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+ul.plain{padding-left:18px;margin:10px 0 0;font-size:14.5px;color:var(--ink-2)}
+ul.plain li{margin-bottom:7px}
+.callout{border-left:3px solid var(--s1);background:var(--surface-2);padding:14px 18px;border-radius:0 10px 10px 0;margin:18px 0;font-size:14.5px;color:var(--ink-2)}
+.callout b{color:var(--ink)}
+footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--grid);font-size:12.5px;color:var(--muted)}
+.toggle{position:fixed;top:14px;right:14px;z-index:50;background:var(--surface);color:var(--ink);
+  border:1px solid var(--ring);border-radius:999px;padding:7px 14px;font-size:12.5px;cursor:pointer;box-shadow:var(--shadow)}
+@media print{.toggle{display:none}header.top{background:#1f3864 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media (max-width:600px){
+  .barrow{grid-template-columns:120px 1fr 44px;gap:9px}
+  .barrow .lbl{font-size:12.5px}
+  .axis{margin-left:129px;padding-right:44px}
+}
+</style>
+</head>
+<body>
+<button class="toggle" id="tg">Modo escuro</button>
+
+<header class="top">
+  <div class="wrap">
+    <h1>Escritório em Goiânia</h1>
+    <p class="sub">Pesquisa de mercado, contato direto com 9 coworkings por WhatsApp e ranking das propostas recebidas — para uma equipe de 3 pessoas fixas com reuniões eventuais de até 7.</p>
+    <div class="chips">
+      <span class="chip">3 posições fixas</span>
+      <span class="chip">Reuniões de até 7 pessoas</span>
+      <span class="chip">Internet confiável</span>
+      <span class="chip">Área de café</span>
+    </div>
+    <div class="meta">Tecno It · Cléber · 20 espaços mapeados · 9 contatados · 7 responderam · 5 de agosto de 2026</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ================= 1 ================= -->
+<h2><span class="num">01</span>Onde chegamos</h2>
+<p class="lede">Mapeei 20 espaços de coworking em Goiânia, contatei os 10 que têm WhatsApp e recebi resposta de 7. Só um colocou preço na mesa. É esse o retrato abaixo.</p>
+
+<div class="tiles">
+  <div class="tile"><div class="v">20</div><div class="k">espaços mapeados na cidade</div></div>
+  <div class="tile"><div class="v">9</div><div class="k">contatados por WhatsApp</div></div>
+  <div class="tile"><div class="v">7</div><div class="k">responderam no mesmo dia</div></div>
+  <div class="tile"><div class="v" style="color:var(--good-ink)">1</div><div class="k">único com preço fechado</div></div>
+</div>
+
+<div class="callout">
+  <b>A leitura em uma frase:</b> a Curado é a única que já respondeu tudo o que importa para decidir — preço, sala do tamanho certo e a sala de reunião de 7 lugares sem custo. O HeyHub tem a melhor estrutura confirmada por escrito, mas ainda não disse quanto custa.
+</div>
+
+<!-- ================= 2 ================= -->
+<h2><span class="num">02</span>O pódio</h2>
+<p class="lede">Ordem final considerando as duas coisas que você pediu: qualidade dos recursos e preço. Quem não informou valor perde posição — sem número não há decisão.</p>
+
+<div class="podium">
+  <div class="card pad pod win">
+    <div class="rankbadge">1º LUGAR</div>
+    <h4>Curado Coworking</h4>
+    <div class="where">Jardim América · R. C-181, 845</div>
+    <div class="price">R$ 1.500<small> /mês, já mobiliada</small></div>
+    <ul>
+      <li><b>Salas Ouro Fino (8,10 m²) e Conde dos Arcos (8 m²)</b>, ambas para 3 pessoas</li>
+      <li>Opção maior: Rio Vermelho, 13 m² com banheiro privativo, R$ 2.300</li>
+      <li><b>Sala de reunião de 7 lugares grátis</b> — 2h/mês por 6 meses</li>
+      <li>Café à vontade, espaço Garden, recepção e estacionamento rotativo</li>
+      <li>Visita sem agendamento</li>
+    </ul>
+  </div>
+
+  <div class="card pad pod">
+    <div class="rankbadge">2º LUGAR</div>
+    <h4>HeyHub Coworking</h4>
+    <div class="where">Setor Oeste · Av. Assis Chateaubriand, 1595</div>
+    <div class="price na">Preço não informado</div>
+    <ul>
+      <li><b>Melhor pacote técnico:</b> internet dedicada de 100 MB com link redundante de mais 100 MB</li>
+      <li><b>Contrato sem fidelidade</b> — encerra avisando 30 dias antes</li>
+      <li>Endereço comercial e fiscal, controle de acesso, copa com café, água e frutas</li>
+      <li>Catálogo com 7 salas (6,73 a 15 m²) e reunião até 10 pessoas a R$ 175/h</li>
+      <li>Melhor reputação da cidade: 5,0 com 215 avaliações</li>
+    </ul>
+  </div>
+
+  <div class="card pad pod">
+    <div class="rankbadge">3º LUGAR</div>
+    <h4>Stay Coworking &amp; Café</h4>
+    <div class="where">Setor Oeste · Rua 22, 431</div>
+    <div class="price na">Preço não informado</div>
+    <ul>
+      <li>Mandou 4 fotos das salas privativas mobiliadas</li>
+      <li>Reunião até 8 pessoas por R$ 100 / 2h — <b>com 15% de desconto</b> para quem tem sala privativa</li>
+      <li>Cafeteria própria no local</li>
+      <li>Pacotes de horas de reunião: 10h por R$ 300, 15h por R$ 430</li>
+      <li>Segurou o valor da sala mesmo após ser perguntado</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ================= 3 ================= -->
+<h2><span class="num">03</span>Ranking por qualidade de recursos</h2>
+<p class="lede">Pontuação do que cada espaço <em>confirmou por escrito</em>, não do que promete no site. Cinco critérios somam 100 pontos: sala privativa disponível (25), solução para a reunião de 7 (25), internet detalhada (20), café e copa (10) e flexibilidade contratual explicitada (20). Quem não respondeu um item não pontua nele.</p>
+
+<div class="card chartwrap">
+  <div class="bars" id="bars"></div>
+  <div class="axis"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+  <details class="tableview">
+    <summary>Ver os números em tabela</summary>
+    <div class="tblwrap" style="margin-top:10px">
+      <table>
+        <thead><tr><th>Coworking</th><th class="num">Sala p/ 3</th><th class="num">Reunião 7</th><th class="num">Internet</th><th class="num">Café</th><th class="num">Contrato</th><th class="num">Total</th></tr></thead>
+        <tbody id="scoretable"></tbody>
+      </table>
+    </div>
+  </details>
+</div>
+
+<h3>Como ler esse gráfico</h3>
+<p class="lede" style="margin-bottom:0">O HeyHub lidera em recursos porque foi o único a responder <em>todos</em> os seis pontos da pergunta, com número de megabits e regra de rescisão. A Curado fica em 60 não por ter estrutura pior, mas porque não falou de internet nem de contrato — os 40 pontos que faltam são <b>informação ausente, não deficiência confirmada</b>. Já cobrei os dois pontos por WhatsApp; quando responderem, a pontuação dela deve subir bastante.</p>
+
+<!-- ================= 4 ================= -->
+<h2><span class="num">04</span>Ranking por preço</h2>
+<p class="lede">Só dois espaços informaram valor de sala privativa. É pouco — e é exatamente por isso que a Curado sai na frente.</p>
+
+<div class="tiles">
+  <div class="tile"><div class="v" style="color:var(--good-ink)">R$ 1.500</div><div class="k">Curado — Ouro Fino ou Conde dos Arcos, 8 m², mobiliada</div></div>
+  <div class="tile"><div class="v">R$ 2.300</div><div class="k">Curado — Rio Vermelho, 13 m² com banheiro privativo</div></div>
+  <div class="tile"><div class="v" style="color:var(--critical)">R$ 10.600</div><div class="k">Interative — conjunto de 50 m² + caução de R$ 15.000</div></div>
+  <div class="tile"><div class="v">6</div><div class="k">espaços que responderam sem informar preço</div></div>
+</div>
+
+<div class="callout">
+  <b>Referência de mercado:</b> pela pesquisa pública, mesa fixa individual em Goiânia custa entre R$ 489 e R$ 979 por mês. Para 3 posições isso daria algo entre R$ 1.470 e R$ 2.900. <b>Os R$ 1.500 da Curado estão no piso da faixa</b> — e ainda incluem mobília, café e a sala de reunião. Se o HeyHub voltar acima de R$ 2.500, a diferença dificilmente se paga só pela internet melhor.
+</div>
+
+<!-- ================= 5 ================= -->
+<h2><span class="num">05</span>Todas as propostas recebidas</h2>
+<p class="lede">O que cada espaço respondeu, na íntegra do que importa. Mensagens enviadas em 5 de agosto entre 9h50 e 10h07; respostas coletadas até 19h45.</p>
+
+<div class="fichas">
+
+  <div class="card pad ficha">
+    <h4>Curado Coworking <span class="st ok"><i>●</i>Proposta completa</span></h4>
+    <div class="where">Jardim América · atendimento com Sueli · (62) 4053-9703</div>
+    <dl class="dl">
+      <dt>Salas</dt><dd><strong>Ouro Fino</strong> 8,10 m² e <strong>Conde dos Arcos</strong> 8 m², até 3 pessoas — <strong>R$ 1.500/mês</strong> · <strong>Rio Vermelho</strong> 13 m² com banheiro privativo e espaço para mais 2 mesas — <strong>R$ 2.300/mês</strong>. Valores já com mobília.</dd>
+      <dt>Reunião</dt><dd><strong>Sala de 7 lugares gratuita</strong>: 2 horas por mês, 1 vez ao mês, durante 6 meses, para quem contrata sala privativa.</dd>
+      <dt>Incluso</dt><dd>Mesas e cadeiras em configuração ajustável, ar-condicionado, água e café à vontade nas áreas comuns, recepção com gestão de correspondências e encomendas, estacionamento rotativo e acesso ao espaço Garden.</dd>
+      <dt>Internet</dt><dd>Não informada — perguntado</dd>
+      <dt>Contrato</dt><dd>Não informado — perguntado</dd>
+      <dt>Material</dt><dd>Fotos das 3 salas e localização. Visita sem necessidade de agendamento.</dd>
+    </dl>
+    <div class="next"><b>Próximo passo:</b> aguardar internet, fidelidade, adesão e reajuste. Visitar Ouro Fino e Rio Vermelho.</div>
+  </div>
+
+  <div class="card pad ficha">
+    <h4>HeyHub Coworking <span class="st ok"><i>●</i>Detalhada, falta preço</span></h4>
+    <div class="where">Setor Oeste · consultora Karla · (62) 99921-1265</div>
+    <dl class="dl">
+      <dt>Sala</dt><dd>Escritório privativo mobiliado para 3 posições — <strong>disponível</strong>. Catálogo enviado: salas 41, 42, 11, 13, 9, 10 e 14, de 6,73 a 15 m².</dd>
+      <dt>Reunião</dt><dd>Salas para até 10 pessoas, equipadas, climatizadas e com TV. Uso avulso a <strong>R$ 175,00/hora</strong>, cobrado à parte.</dd>
+      <dt>Internet</dt><dd><strong>Dedicada de 100 MB com link redundante de mais 100 MB.</strong> A resposta mais técnica que recebi.</dd>
+      <dt>Incluso</dt><dd>Água, energia, limpeza e manutenção; recepção em horário comercial; endereço comercial e fiscal; controle de acesso; copa com café, água e frutas diariamente.</dd>
+      <dt>Contrato</dt><dd>12 meses <strong>sem fidelidade</strong> — encerra comunicando 30 dias antes, sem multa.</dd>
+      <dt>Material</dt><dd>Catálogo das 7 salas + fotos das salas de reunião Buriti e Pequi.</dd>
+    </dl>
+    <div class="next"><b>Próximo passo:</b> valor mensal das salas 41 e 42, adesão e reajuste — já cobrados.</div>
+  </div>
+
+  <div class="card pad ficha">
+    <h4>Concept Office <span class="st ok"><i>●</i>PDF + atendente</span></h4>
+    <div class="where">Alto da Glória · Gessica · (62) 99550-1923</div>
+    <dl class="dl">
+      <dt>Resposta</dt><dd>Fluxo automatizado pela manhã (registrou ramo Consultoria e prazo de 12 meses) e enviou dois PDFs: apresentação resumida e <strong>TABELA_SALAS_FEV26.pdf</strong> com fotos e preços. Às 16h12 a Gessica assumiu o atendimento.</dd>
+      <dt>Estrutura</dt><dd>Mais de 1.000 m², auditório para 40 pessoas, <strong>operação 24 horas</strong> — o único da lista com 24h de verdade.</dd>
+      <dt>Referência pública</dt><dd>Estação rotativa 24h R$ 840/mês · fixa 24h de R$ 760 a R$ 900 · sala de reunião de R$ 60 a R$ 90/h · endereço fiscal R$ 500. Valores do site, a confirmar para sala privativa.</dd>
+      <dt>Pendente</dt><dd>Valor da sala de 3 posições, regra da reunião de 7 e internet — já perguntados à Gessica.</dd>
+    </dl>
+    <div class="next"><b>Próximo passo:</b> abrir os dois PDFs no WhatsApp — a tabela tem os valores.</div>
+  </div>
+
+  <div class="card pad ficha">
+    <h4>Stay Coworking &amp; Café <span class="st ok"><i>●</i>Fotos, falta preço</span></h4>
+    <div class="where">Setor Oeste · (62) 99148-6262</div>
+    <dl class="dl">
+      <dt>Sala</dt><dd>Enviou 4 fotos de salas privativas mobiliadas. Valor mensal não informado.</dd>
+      <dt>Reunião</dt><dd>Cobrada à parte, <strong>com 15% de desconto para quem tem sala privativa</strong>. Até 4p R$ 70/2h (diária R$ 270) · até 6p R$ 85/2h (R$ 330) · até 8p R$ 100/2h (R$ 420). Pacotes: 10h R$ 300 (30 dias), 15h R$ 430 (60 dias).</dd>
+      <dt>Café</dt><dd>Cafeteria própria no local.</dd>
+      <dt>Referência pública</dt><dd>Mesa fixa R$ 599,90/mês, diária R$ 49,90, endereço fiscal a partir de R$ 119,90.</dd>
+    </dl>
+    <div class="next"><b>Próximo passo:</b> valor da sala privativa, internet, fidelidade e reajuste — já cobrados.</div>
+  </div>
+
+  <div class="card pad ficha">
+    <h4>Interative Coworking <span class="st warn"><i>▲</i>Fora do escopo</span></h4>
+    <div class="where">Setor Marista · Ed. Alvorada · (62) 99601-6600</div>
+    <dl class="dl">
+      <dt>Oferta</dt><dd>Único conjunto disponível: <strong>Sala 205, 50 m², R$ 10.600/mês</strong> com caução de R$ 15.000 e contrato de 12 meses.</dd>
+      <dt>Composição</dt><dd>Sala de espera, sala executiva com TV, sala VIP, coworking de 4 posições, banheiro privativo e espaço de café.</dd>
+      <dt>Reunião</dt><dd>Dá para retirar duas poltronas e montar mesa de 4, formando uma sala para 7 dentro do próprio conjunto — sem custo extra.</dd>
+      <dt>Incluso</dt><dd>Aluguel, condomínio, energia, água, IPTU, wi-fi de alta velocidade, ar-condicionado, manutenção, limpeza, câmeras, frigobar, café e chás. Acesso 24 horas, 7 dias por semana.</dd>
+    </dl>
+    <div class="next"><b>Veredito:</b> estrutura excelente, escala errada — 50 m² e sete vezes o preço da Curado para as mesmas 3 pessoas.</div>
+  </div>
+
+  <div class="card pad ficha">
+    <h4>Smart Hub Green <span class="st bad"><i>■</i>Sem disponibilidade</span></h4>
+    <div class="where">Setor Oeste · (62) 99909-2510</div>
+    <dl class="dl">
+      <dt>Resposta</dt><dd>Não tem sala para esse número de pessoas nesta unidade. Segunda unidade em construção — seu nome entrou na lista de interessados.</dd>
+      <dt>Reunião avulsa</dt><dd>Sala para até 12 pessoas: R$ 90/h · R$ 250 meia diária (4h) · R$ 500 diária (8h). Fora do expediente, acréscimo de R$ 100.</dd>
+      <dt>Estrutura</dt><dd>Copa completa com café, chá, filtro, micro-ondas e geladeira; bistrô Lumne no local; primeiro coworking 100% green da cidade. Seg a sex 7h-19h, sáb 8h-14h.</dd>
+    </dl>
+    <div class="next"><b>Veredito:</b> fora agora, vale manter no radar para a segunda unidade.</div>
+  </div>
+
+  <div class="card pad ficha">
+    <h4>Villa Office <span class="st warn"><i>▲</i>Prometeu e não voltou</span></h4>
+    <div class="where">Setor Bueno · (62) 98192-1514</div>
+    <dl class="dl">
+      <dt>Resposta</dt><dd>Às 10h07 respondeu que atenderia em alguns minutos. Nenhuma proposta até o fim do dia.</dd>
+      <dt>Observação</dt><dd>CNPJ ativo, mas o site institucional está fora do ar. Perfil mais voltado a escritório virtual do que a coworking.</dd>
+    </dl>
+    <div class="next"><b>Próximo passo:</b> cobrar pela manhã em (62) 3920-0073.</div>
+  </div>
+
+  <div class="card pad ficha">
+    <h4>Hub Curta Mais <span class="st neutral"><i>○</i>Sem resposta</span></h4>
+    <div class="where">Setor Oeste · (62) 99952-0608</div>
+    <dl class="dl">
+      <dt>Resposta</dt><dd>Nenhuma desde 10h03 — mais de 9 horas de silêncio.</dd>
+      <dt>Referência pública</dt><dd>Internet fibra dedicada de 1 Gbps, café especial incluso, estúdio de podcast tratado acusticamente, diária a partir de R$ 29 e sala de reunião a partir de R$ 69/h.</dd>
+    </dl>
+    <div class="next"><b>Próximo passo:</b> ligar em (62) 3931-0505 ou considerar fora.</div>
+  </div>
+
+  <div class="card pad ficha">
+    <h4>HUB Summit <span class="st bad"><i>■</i>Recusou</span></h4>
+    <div class="where">Setor Bueno · (62) 99801-2872</div>
+    <dl class="dl">
+      <dt>Resposta</dt><dd>"Não trabalhamos com alocação" — não oferece sala privativa.</dd>
+      <dt>Observação</dt><dd>Trabalha com estação rotativa (R$ 620/mês) e fixa (R$ 890/mês), voltado a founders e mercado financeiro.</dd>
+    </dl>
+    <div class="next"><b>Veredito:</b> descartado.</div>
+  </div>
+
+  <div class="card pad ficha">
+    <h4>Hub Cerrado <span class="st neutral"><i>○</i>Descartado por você</span></h4>
+    <div class="where">Jardim Atlântico · (62) 99472-9781</div>
+    <dl class="dl">
+      <dt>Histórico</dt><dd>Conversa da semana anterior: apresentaram duas salas com fotos e cotaram uma em <strong>R$ 4.000/mês</strong>, oferecendo visita.</dd>
+      <dt>Motivo do descarte</dt><dd>Sala pequena, paredes de vidro e preço alto para o que entrega.</dd>
+      <dt>Estrutura</dt><dd>240 posições, 3 salas de reunião, auditório Ipê, sala de jogos, pet friendly. 4,8 no Google com 147 avaliações.</dd>
+    </dl>
+    <div class="next"><b>Situação:</b> não recontatado a seu pedido.</div>
+  </div>
+
+</div>
+
+<!-- ================= 6 ================= -->
+<h2><span class="num">06</span>Panorama do mercado</h2>
+<p class="lede">Os 20 espaços mapeados em Goiânia, com o que é público. Serve de lastro para negociar: quando alguém disser um número, você sabe se está dentro ou fora da faixa.</p>
+
+<div class="tblwrap">
+<table>
+<thead><tr>
+  <th>Coworking</th><th>Bairro</th><th class="num">Diária</th><th class="num">Rotativa/mês</th>
+  <th class="num">Fixa/mês</th><th class="num">Reunião ~6p</th><th class="num">Escrit. virtual</th>
+  <th class="num">Google</th><th>Observação</th>
+</tr></thead>
+<tbody>
+<tr><td><b>Curado Coworking</b></td><td>Jardim América</td><td class="num">—</td><td class="num">R$ 299,90</td><td class="num">—</td><td class="num">—</td><td class="num">R$ 199,90</td><td class="num">5,0 (11)</td><td>Sala privativa a partir de R$ 1.500</td></tr>
+<tr><td><b>HeyHub</b></td><td>Setor Oeste</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">R$ 175</td><td class="num">—</td><td class="num">5,0 (215)</td><td>Auditório 110p, rooftop, estúdio</td></tr>
+<tr><td><b>Concept Office</b></td><td>Alto da Glória</td><td class="num">R$ 100</td><td class="num">R$ 620</td><td class="num">R$ 900</td><td class="num">R$ 80</td><td class="num">R$ 500</td><td class="num">—</td><td>Operação 24h, +1.000 m²</td></tr>
+<tr><td><b>Stay Coworking</b></td><td>Setor Oeste</td><td class="num">R$ 49,90</td><td class="num">R$ 499,90</td><td class="num">R$ 599,90</td><td class="num">R$ 45</td><td class="num">R$ 119,90</td><td class="num">4,9</td><td>Café próprio, pet friendly</td></tr>
+<tr><td><b>Interative</b></td><td>Setor Marista</td><td class="num">—</td><td class="num">R$ 389</td><td class="num">R$ 489</td><td class="num">—</td><td class="num">R$ 99</td><td class="num">4,9 (20)</td><td>Conjunto 50 m² a R$ 10.600</td></tr>
+<tr><td>iSpaces</td><td>Jardim Goiás</td><td class="num">R$ 39</td><td class="num">R$ 389</td><td class="num">R$ 489</td><td class="num">R$ 69</td><td class="num">R$ 89</td><td class="num">4,8 (22)</td><td>Não tem WhatsApp móvel</td></tr>
+<tr><td>Insightify</td><td>Setor Bueno</td><td class="num">—</td><td class="num">—</td><td class="num">R$ 599</td><td class="num">R$ 59</td><td class="num">R$ 79</td><td class="num">—</td><td>Acesso 24/7 por biometria</td></tr>
+<tr><td>Smart Hub Green</td><td>Setor Oeste</td><td class="num">R$ 90</td><td class="num">R$ 500</td><td class="num">R$ 650</td><td class="num">R$ 90</td><td class="num">~R$ 167</td><td class="num">—</td><td>Sem sala disponível hoje</td></tr>
+<tr><td>HUB Summit</td><td>Setor Bueno</td><td class="num">R$ 100</td><td class="num">R$ 620</td><td class="num">R$ 890</td><td class="num">R$ 75</td><td class="num">R$ 75</td><td class="num">5,0 (1)</td><td>Não faz sala privativa</td></tr>
+<tr><td>Hub Cerrado</td><td>Jardim Atlântico</td><td class="num">R$ 60</td><td class="num">—</td><td class="num">R$ 850</td><td class="num">R$ 70</td><td class="num">—</td><td class="num">4,8 (147)</td><td>Cotou sala a R$ 4.000</td></tr>
+<tr><td>Hub Curta Mais</td><td>Setor Oeste</td><td class="num">R$ 29</td><td class="num">—</td><td class="num">—</td><td class="num">R$ 69</td><td class="num">R$ 79</td><td class="num">5,0</td><td>Fibra dedicada 1 Gbps</td></tr>
+<tr><td>Regus / Spaces</td><td>Jardim Goiás</td><td class="num">R$ 179</td><td class="num">—</td><td class="num">R$ 979</td><td class="num">R$ 59</td><td class="num">~R$ 120</td><td class="num">—</td><td>Rede global IWG</td></tr>
+<tr><td>BR.Offices</td><td>Setor Sul</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">4,8</td><td>Heliponto; sem preço público</td></tr>
+<tr><td>Prime Business Centers</td><td>Setor Marista</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">R$ 220</td><td class="num">—</td><td>Foco em escritório virtual</td></tr>
+<tr><td>Coletivo Centopeia</td><td>Setor Sul</td><td class="num">—</td><td class="num">R$ 250</td><td class="num">R$ 710</td><td class="num">—</td><td class="num">—</td><td class="num">5,0 (87)</td><td>Site fora do ar</td></tr>
+<tr><td>Hyper Ideia</td><td>Setor Serrinha</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>Plano noturno até 23h</td></tr>
+<tr><td>Villa Office</td><td>Setor Bueno</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>Site fora do ar</td></tr>
+<tr><td>Dox Garden</td><td>Setor Marista</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>Domínio não resolve</td></tr>
+<tr><td>Hub Goiás (público)</td><td>Setor Leste Universitário</td><td class="num">grátis</td><td class="num">grátis</td><td class="num">—</td><td class="num">grátis</td><td class="num">—</td><td class="num">—</td><td>Governo de GO, com reserva prévia</td></tr>
+<tr><td>Cowork Gyntec</td><td>Goiânia 2</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>CNPJ baixado em 2024</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- ================= 7 ================= -->
+<h2><span class="num">07</span>O que ainda falta e o que fazer</h2>
+<p class="lede">Quatro mensagens de cobrança já saíram hoje à noite. Estas são as decisões que dependem das respostas.</p>
+
+<ol class="steps">
+  <li><b>Curado</b> — perguntei internet (dedicada? velocidade?), fidelidade, taxa de adesão e reajuste, e pedi visita para conhecer a Ouro Fino e a Rio Vermelho. <em>Se a internet for adequada, é a escolha natural.</em></li>
+  <li><b>HeyHub</b> — pedi o valor mensal das salas 41 e 42, taxa de adesão e reajuste. <em>Só faz sentido superar a Curado se ficar próximo de R$ 2.000.</em></li>
+  <li><b>Concept Office</b> — pedi o valor direto à Gessica, além da regra da sala de reunião de 7 e da internet. <em>Abrir os dois PDFs pode responder tudo antes dela.</em></li>
+  <li><b>Stay</b> — pedi o valor da sala, internet, fidelidade, adesão e reajuste. <em>A reunião barata é o trunfo deles.</em></li>
+  <li><b>Villa Office e Hub Curta Mais</b> — cobrar por telefone amanhã. Se não voltarem até o fim do dia, saem da lista.</li>
+</ol>
+
+<h3>O que perguntar na visita</h3>
+<ul class="plain">
+  <li>Qual o valor final com impostos e taxa de adesão? Há multa por cancelamento?</li>
+  <li>Quantas horas de sala de reunião estão inclusas por mês — e a de 7 lugares está sempre disponível?</li>
+  <li>A internet é dedicada ou compartilhada? Existe link redundante?</li>
+  <li>Estacionamento é incluso, pago à parte ou inexistente? E para visitantes?</li>
+  <li>Qual o nível de ruído no pico? Peça para visitar entre 10h e 11h ou 15h e 16h.</li>
+  <li>Dá para usar o endereço no CNPJ? O espaço recebe e digitaliza correspondência?</li>
+  <li>Existe cabine para chamadas e reuniões online?</li>
+  <li>O contrato permite migrar de sala sem nova adesão?</li>
+</ul>
+
+<h3>Ressalvas sobre os dados</h3>
+<ul class="plain">
+  <li>Preços de sala privativa vieram das próprias mensagens de WhatsApp. Os valores de mesa e diária da tabela de mercado vêm dos sites oficiais e de diretórios, e podem estar defasados.</li>
+  <li><b>Cowork Gyntec</b> está com CNPJ baixado desde abril de 2024 e o site fora do ar — provavelmente encerrou.</li>
+  <li><b>Coletivo Centopeia, Villa Office e Dox Garden</b> têm CNPJ ativo mas sites com erro. Contato só por telefone e Instagram.</li>
+  <li><b>Regus e Spaces</b> em Goiânia são o mesmo centro; os preços variam de R$ 45 a R$ 179 por dia conforme o canal consultado.</li>
+  <li>Notas do Google foram espelhadas de diretórios, sem data de atualização.</li>
+</ul>
+
+<footer>
+  Levantamento e contatos realizados por Claude para Cléber — Tecno It · 5 de agosto de 2026 · 20 espaços mapeados, 9 contatados por WhatsApp.<br>
+  Fontes: mensagens diretas dos coworkings, sites oficiais, Coworking Brasil, Woba, Curta Mais, Portal 6 e cadastro de CNPJ da Receita Federal.
+</footer>
+
+</div>
+
+<div class="tip" id="tip"></div>
+
+<script>
+const SCORES = [
+  {n:"HeyHub Coworking", w:"Setor Oeste", sala:25, reun:18, net:20, cafe:10, cont:20,
+   note:"Único que respondeu os seis pontos. Perde 7 na reunião porque a sala é cobrada à parte, a R$ 175/h."},
+  {n:"Interative Coworking", w:"Setor Marista", sala:10, reun:25, net:12, cafe:10, cont:12,
+   note:"Estrutura completa e reunião dentro do próprio conjunto, mas 50 m² e R$ 10.600 para 3 pessoas."},
+  {n:"Curado Coworking", w:"Jardim América", sala:25, reun:25, net:0, cafe:10, cont:0,
+   note:"Nota máxima em sala e reunião. Os 40 pontos que faltam são internet e contrato não informados — já perguntados."},
+  {n:"Stay Coworking", w:"Setor Oeste", sala:25, reun:23, net:0, cafe:8, cont:0,
+   note:"Reunião até 8 pessoas por R$ 85/2h com o desconto de residente — a mais barata da lista."},
+  {n:"Smart Hub Green", w:"Setor Oeste", sala:0, reun:15, net:10, cafe:10, cont:0,
+   note:"Sem sala disponível nesta unidade. Pontua só pelo que oferece de avulso."},
+  {n:"Concept Office", w:"Alto da Glória", sala:15, reun:8, net:0, cafe:0, cont:10,
+   note:"Informação presa em dois PDFs que ainda não foram abertos. Deve subir quando a tabela for lida."},
+  {n:"Villa Office", w:"Setor Bueno", sala:0, reun:0, net:0, cafe:0, cont:0,
+   note:"Prometeu retorno às 10h07 e não voltou."},
+  {n:"Hub Curta Mais", w:"Setor Oeste", sala:0, reun:0, net:0, cafe:0, cont:0,
+   note:"Nenhuma resposta desde 10h03."},
+  {n:"HUB Summit", w:"Setor Bueno", sala:0, reun:0, net:0, cafe:0, cont:0,
+   note:"Respondeu que não trabalha com alocação de sala privativa."}
+];
+SCORES.forEach(s => s.total = s.sala + s.reun + s.net + s.cafe + s.cont);
+SCORES.sort((a,b) => b.total - a.total);
+
+const tip = document.getElementById('tip');
+const bars = document.getElementById('bars');
+SCORES.forEach(s => {
+  const row = document.createElement('div');
+  row.className = 'barrow';
+  row.innerHTML =
+    '<div class="lbl">' + s.n + '<em>' + s.w + '</em></div>' +
+    '<div class="track"><div class="fill" style="width:' + Math.max(s.total,0.6) + '%"></div></div>' +
+    '<div class="val">' + s.total + '</div>';
+  const fill = row.querySelector('.fill');
+  const show = e => {
+    tip.innerHTML = '<b>' + s.n + ' — ' + s.total + '/100</b>' +
+      '<span>Sala ' + s.sala + '/25 · Reunião ' + s.reun + '/25 · Internet ' + s.net + '/20 · Café ' + s.cafe + '/10 · Contrato ' + s.cont + '/20<br><br>' + s.note + '</span>';
+    tip.style.opacity = 1;
+    const x = Math.min(e.clientX + 16, window.innerWidth - 300);
+    tip.style.left = x + 'px';
+    tip.style.top = Math.min(e.clientY + 16, window.innerHeight - 160) + 'px';
+  };
+  row.addEventListener('mousemove', show);
+  row.addEventListener('mouseleave', () => tip.style.opacity = 0);
+  bars.appendChild(row);
+});
+
+const tb = document.getElementById('scoretable');
+SCORES.forEach(s => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td>' + s.n + '</td><td class="num">' + s.sala + '</td><td class="num">' + s.reun +
+    '</td><td class="num">' + s.net + '</td><td class="num">' + s.cafe + '</td><td class="num">' + s.cont +
+    '</td><td class="num"><b>' + s.total + '</b></td>';
+  tb.appendChild(tr);
+});
+
+const tg = document.getElementById('tg');
+function currentDark(){
+  const attr = document.documentElement.getAttribute('data-theme');
+  if (attr) return attr === 'dark';
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+function sync(){ tg.textContent = currentDark() ? 'Modo claro' : 'Modo escuro'; }
+tg.addEventListener('click', () => {
+  document.documentElement.setAttribute('data-theme', currentDark() ? 'light' : 'dark');
+  sync();
+});
+sync();
+</script>
+</body>
+</html>
